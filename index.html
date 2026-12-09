@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Opportunity Finder</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #3b82f6;
+        }
+
+        .dark {
+            --primary: #60a5fa;
+        }
+
+        .dark body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+            color: #e2e8f0;
+        }
+
+        .dark .opportunity-card {
+            background: #1e2937;
+            border-color: #334155;
+        }
+
+        .dark .filter-btn {
+            background: #1e2937;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        .dark .filter-btn.active {
+            background: #60a5fa;
+            border-color: #60a5fa;
+        }
+
+        .dark .search-container #search {
+            border-color: #334155;
+            background: #1e2937;
+        }
+
+        .dark .search-container #search:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.1);
+        }
+
+        .dark .header-content button#theme-toggle {
+            color: #e2e8f0;
+        }
+
+        .dark .category {
+            color: #e2e8f0;
+        }
+
+        .dark .urgent {
+            border-left-color: #f59e0b;
+            background: #1e2937;
+        }
+
+        .dark .deadline-urgent {
+            color: #f59e0b;
+        }
+
+        .dark .title {
+            color: #e2e8f0;
+        }
+
+        .dark .org {
+            color: #94a3b8;
+        }
+
+        .dark .location {
+            color: #94a3b8;
+        }
+
+        .dark .description {
+            color: #cbd5e1;
+        }
+
+        .dark .footer {
+            border-top-color: #334155;
+        }
+
+        .dark .no-results {
+            color: #94a3b8;
+        }
+
+        .dark .empty-state {
+            color: #94a3b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #1e2937;
+            line-height: 1.6;
+            padding: 2rem 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        header {
+            background: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #3b82f6, #1e40af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .search-container {
+            position: relative;
+            max-width: 420px;
+        }
+        
+        #search {
+            width: 100%;
+            padding: 14px 20px 14px 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 9999px;
+            font-size: 1.05rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        #search:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 1.3rem;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 2rem 0 1.5rem;
+            align-items: center;
+        }
+        
+        .filter-btn {
+            padding: 10px 24px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 9999px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .filter-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .sort-select {
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 9999px;
+            background: white;
+            font-size: 1rem;
+        }
+        
+        #opportunities {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .opportunity-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+            border: 1px solid #f1f5f9;
+        }
+        
+        .opportunity-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        .card-header {
+            padding: 1.25rem 1.5rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .category {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            margin-bottom: 12px;
+        }
+        
+        .internships { background: #dbeafe; color: #1e40af; }
+        .competitions { background: #ecfdf5; color: #0f766e; }
+        .workshops { background: #fefce8; color: #a16207; }
+        .club-events { background: #f3e8ff; color: #7e22ce; }
+        
+        .urgent {
+            border-left: 5px solid #f59e0b;
+            background: #fffbeb;
+        }
+        
+        .deadline-urgent {
+            color: #f59e0b;
+            font-weight: 700;
+        }
+        
+        .card-content {
+            padding: 0 1.5rem 1.75rem;
+        }
+        
+        .title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e2937;
+        }
+        
+        .org {
+            color: #64748b;
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+        }
+        
+        .location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+        }
+        
+        .description {
+            color: #475569;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            min-height: 60px;
+        }
+        
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #f1f5f9;
+        }
+        
+        .deadline {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+        
+        .apply-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 9999px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .apply-btn:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        .highlight {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">Campus Opportunity Finder</div>
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search" placeholder="Search opportunities, skills, or keywords..." onkeyup="filterOpportunities()">
+            </div>
+            <button id="theme-toggle" onclick="toggleTheme()">🌙</button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="controls">
+            <button class="filter-btn active" data-category="all" onclick="filterCategory('all')">All</button>
+            <button class="filter-btn" data-category="internships" onclick="filterCategory('internships')">Internships</button>
+            <button class="filter-btn" data-category="competitions" onclick="filterCategory('competitions')">Competitions</button>
+            <button class="filter-btn" data-category="workshops" onclick="filterCategory('workshops')">Workshops</button>
+            <button class="filter-btn" data-category="club-events" onclick="filterCategory('club-events')">Club Events</button>
+            <select id="sort" class="sort-select" onchange="filterOpportunities()">
+                <option value="deadline">Sort by Deadline</option>
+                <option value="recent">Most Recent</option>
+            </select>
+        </div>
+        
+        <div id="opportunities" class="grid">
+            <!-- Populated by JS -->
+        </div>
+        
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <h3>No opportunities found</h3>
+            <p>Try adjusting your search or filters.</p>
+        </div>
+    </div>
+
+    <script>
+        const opportunities = [
+            {
+                id: 1,
+                title: "Software Engineering Internship",
+                category: "internships",
+                organization: "Google",
+                deadline: "2026-12-15",
+                location: "Mountain View, CA",
+                description: "Join Google's AI research team. Work on cutting-edge machine learning projects, collaborate with world-class engineers, and gain real-world experience."
+            },
+            {
+                id: 2,
+                title: "Machine Learning Competition",
+                category: "competitions",
+                organization: "Kaggle",
+                deadline: "2026-12-20",
+                location: "Online",
+                description: "Compete in our global data science challenge. Win prizes, get featured on Kaggle, and stand out to top tech companies."
+            },
+            {
+                id: 3,
+                title: "UI/UX Design Workshop",
+                category: "workshops",
+                organization: "Figma Community",
+                deadline: "2026-12-10",
+                location: "Online",
+                description: "Learn advanced prototyping techniques and user research methods. Live sessions with industry experts."
+            },
+            {
+                id: 4,
+                title: "University Hackathon",
+                category: "club-events",
+                organization: "CS Club",
+                deadline: "2026-12-18",
+                location: "Campus Auditorium",
+                description: "Build your dream project in 48 hours. Networking, mentors, and potential job offers from top recruiters."
+            },
+            {
+                id: 5,
+                title: "Backend Developer Internship",
+                category: "internships",
+                organization: "TechStart",
+                deadline: "2026-12-25",
+                location: "Remote",
+                description: "Develop scalable APIs and microservices. Work with Node.js, Python, and cloud technologies. Full-time remote position."
+            },
+            {
+                id: 6,
+                title: "Photography Competition",
+                category: "competitions",
+                organization: "Campus Photo Club",
+                deadline: "2026-12-12",
+                location: "Campus",
+                description: "Submit your best shots. Top 3 win camera gear and publication in our yearbook."
+            },
+            {
+                id: 7,
+                title: "Web Development Workshop",
+                category: "workshops",
+                organization: "University Extension",
+                deadline: "2026-12-22",
+                location: "Online",
+                description: "Master modern JavaScript frameworks. Build real projects and get personalized feedback."
+            },
+            {
+                id: 8,
+                title: "Career Fair",
+                category: "club-events",
+                organization: "Career Services",
+                deadline: "2026-12-16",
+                location: "Campus Auditorium",
+                description: "Meet 50+ companies. Resume reviews, mock interviews, and direct connections to internship programs."
+            },
+            {
+                id: 9,
+                title: "Data Science Internship",
+                category: "internships",
+                organization: "DataCorp",
+                deadline: "2026-12-30",
+                location: "Hybrid",
+                description: "Analyze big data for our clients. Use Python, SQL, and Tableau. 3-month paid internship."
+            },
+            {
+                id: 10,
+                title: "Mobile App Competition",
+                category: "competitions",
+                organization: "Flutter",
+                deadline: "2026-12-05",
+                location: "Online",
+                description: "Build a Flutter app in 7 days. Win $5000 and exposure at our annual tech conference."
+            }
+        ];
+
+        let currentCategory = 'all';
+        let searchTerm = '';
+        let currentSort = 'deadline';
+
+        function isWithin7Days(deadlineStr) {
+            const today = new Date(2026, 11, 9); // December 9, 2026
+            const deadline = new Date(deadlineStr);
+            const diffTime = Math.abs(deadline - today);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays >= 0 && diffDays <= 7;
+        }
+
+        function filterOpportunities() {
+            searchTerm = document.getElementById('search').value.toLowerCase().trim();
+            const sortSelect = document.getElementById('sort');
+            currentSort = sortSelect.value;
+            
+            const filtered = opportunities.filter(op => {
+                const matchesCategory = currentCategory === 'all' || op.category === currentCategory;
+                const matchesSearch = !searchTerm || 
+                    op.title.toLowerCase().includes(searchTerm) || 
+                    op.description.toLowerCase().includes(searchTerm) ||
+                    op.organization.toLowerCase().includes(searchTerm);
+                return matchesCategory && matchesSearch;
+            });
+
+            // Sort
+            if (currentSort === 'deadline') {
+                filtered.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+            } else {
+                filtered.sort((a, b) => new Date(b.deadline) - new Date(a.deadline));
+            }
+
+            renderOpportunities(filtered);
+        }
+
+        function filterCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-category') === category) {
+                    btn.classList.add('active');
+                }
+            });
+            filterOpportunities();
+        }
+
+        function renderOpportunities(opsToRender) {
+            const container = document.getElementById('opportunities');
+            container.innerHTML = '';
+            
+            if (opsToRender.length === 0) {
+                document.getElementById('empty-state').style.display = 'block';
+                return;
+            }
+            document.getElementById('empty-state').style.display = 'none';
+
+            opsToRender.forEach(op => {
+                const urgent = isWithin7Days(op.deadline);
+                const deadlineEl = urgent 
+                    ? `<span class="deadline deadline-urgent">${op.deadline} <span style="font-size:0.75rem;">(due soon!)</span></span>`
+                    : `<span class="deadline">${op.deadline}</span>`;
+                
+                const cardHTML = `
+                    <div class="opportunity-card ${urgent ? 'urgent' : ''}" onclick="window.open('https://example.com/opportunity/${op.id}', '_blank')">
+                        <div class="card-header">
+                            <span class="category ${op.category}">${op.category.replace('-', ' ')}</span>
+                            ${deadlineEl}
+                        </div>
+                        <div class="card-content">
+                            <div class="title">${op.title}</div>
+                            <div class="org">${op.organization}</div>
+                            <div class="location">📍 ${op.location}</div>
+                            <div class="description">${op.description}</div>
+                            <div class="footer">
+                                <button class="apply-btn" onclick="event.stopImmediatePropagation(); alert('Applied! 🎉\\nThank you for your interest in ${op.title}.')">Apply Now</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+        }
+
+        // Initial render
+        window.onload = function() {
+            filterOpportunities();
+            
+            // Make search input live
+            const searchInput = document.getElementById('search');
+            searchInput.addEventListener('input', filterOpportunities);
+            
+            // Keyboard shortcut hint
+            console.log('%cCampus Opportunity Finder ready! Press / to focus search', 'color:#3b82f6; font-size:0.9rem');
+        };
+    </script>
+</body>
+</html>
